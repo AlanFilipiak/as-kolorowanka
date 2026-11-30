@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>AS Kolorowanka</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1225">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kolorowanka">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="app.css">
+<style id="sheetStyles"></style>
+</head>
+<body>
+<div id="mostWarn" class="mostw" role="alert" hidden><span id="mostWarnT"></span><details><summary>Jak wdrożyć?</summary><ol><li>Otwórz arkusz → Rozszerzenia → Apps Script.</li><li>Podmień cały kod na nowy Most.gs i zapisz.</li><li>Wdróż → Zarządzaj wdrożeniami → ołówek → Wersja: <b>Nowa wersja</b> → Wdróż. Adres się nie zmienia.</li><li>Jeśli Google zapyta o uprawnienia, kliknij Zezwól.</li></ol></details><button type="button" id="mostWarnX" class="btn" aria-label="Ukryj ostrzeżenie">Ukryj</button></div>
+<header class="topbar">
+  <div class="brand"><span class="mark">AS</span><div><b>AS GAST</b><span id="brandSub">AS GAST 2.0</span></div></div>
+  <button id="navMenu" class="btn navm" aria-label="Spis stron i grup">☰</button>
+  <nav class="nav" aria-label="Działy"><div class="ngrp"><span class="ncap">Plan żywienia</span><div class="nbtns"><button id="navK" class="on"><i><svg viewBox="0 0 32 32"><rect x="6" y="3" width="20" height="26" rx="3" fill="#fff" stroke="#1d3557" stroke-width="1.6"/><rect x="9" y="8" width="14" height="3" rx="1" fill="#f28b82"/><rect x="9" y="13" width="14" height="3" rx="1" fill="#fbd46d"/><rect x="9" y="18" width="14" height="3" rx="1" fill="#7fd6a4"/><rect x="9" y="23" width="9" height="3" rx="1" fill="#8ab4f8"/></svg></i>Kolorowanka</button><button id="navD"><i><svg viewBox="0 0 32 32"><ellipse cx="16" cy="7" rx="10" ry="4" fill="#8ab4f8" stroke="#1d3557" stroke-width="1.6"/><path d="M6 7v18c0 2.2 4.5 4 10 4s10-1.8 10-4V7" fill="#cfe0fb" stroke="#1d3557" stroke-width="1.6"/><path d="M6 13c0 2.2 4.5 4 10 4s10-1.8 10-4M6 19c0 2.2 4.5 4 10 4s10-1.8 10-4" fill="none" stroke="#1d3557" stroke-width="1.4"/><circle cx="22" cy="21" r="1.6" fill="#28bd7d"/></svg></i>Dane</button><button id="navJ"><i><svg viewBox="0 0 32 32"><rect x="5" y="4" width="22" height="25" rx="3" fill="#fff4dc" stroke="#1d3557" stroke-width="1.6"/><path d="M9 4v-1M23 4v-1" stroke="#1d3557" stroke-width="1.6" stroke-linecap="round"/><path d="M9 11h14M9 16h14M9 21h9" stroke="#e8833a" stroke-width="1.8" stroke-linecap="round"/><circle cx="22" cy="22" r="3.2" fill="#28bd7d"/></svg></i>Menu</button></div></div><div class="ngrp"><span class="ncap">Sala i kuchnia</span><div class="nbtns"><button id="navS"><i><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="7.5" fill="#f4efe6" stroke="#1d3557" stroke-width="1.6"/><g fill="#28bd7d" stroke="#1d3557" stroke-width="1.2"><circle cx="16" cy="4.5" r="2.8"/><circle cx="16" cy="27.5" r="2.8"/><circle cx="4.5" cy="16" r="2.8"/><circle cx="27.5" cy="16" r="2.8"/><circle cx="7.8" cy="7.8" r="2.4"/><circle cx="24.2" cy="24.2" r="2.4"/><circle cx="24.2" cy="7.8" r="2.4"/><circle cx="7.8" cy="24.2" r="2.4"/></g><circle cx="16" cy="16" r="2.4" fill="#f2b84b"/></svg></i>Sala</button><button id="navM"><i><svg viewBox="0 0 32 32"><path d="M4 22a12 12 0 0 1 24 0z" fill="#fbd46d" stroke="#1d3557" stroke-width="1.6"/><path d="M9 18a7 7 0 0 1 6-6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="8.5" r="1.8" fill="#f28b82" stroke="#1d3557" stroke-width="1.2"/><rect x="2" y="22" width="28" height="3.5" rx="1.75" fill="#cfd7df" stroke="#1d3557" stroke-width="1.4"/></svg></i>Gastro</button></div></div></nav>
+  <span class="grow"></span>
+  <button id="themeBtn" class="tbtn" aria-label="Motyw jasny lub ciemny" title="Motyw">🌙</button>
+  <button id="settings" class="tbtn" aria-label="Ustawienia" title="Ustawienia">⚙</button>
+</header>
+<aside>
+  <div class="ahead"><b>Spis</b><button id="asideX" class="tbtn sm" aria-label="Zwiń panel" title="Zwiń panel">⟨</button></div>
+  <div class="field"><label for="sheet">Arkusz</label><select id="sheet"></select></div>
+  <button id="reload" class="btn wide">Odśwież dane</button>
+  <div class="scroll">
+    <h2>Strony</h2><nav id="pages"></nav>
+    <h2 id="legendTitle">Grupy</h2><div id="legend"></div>
+  </div>
+  <div class="upd" id="upd" hidden><span></span><button id="updGo" class="primary">Zainstaluj</button></div>
+</aside>
+<button id="asideOpen" class="asideopen" aria-label="Pokaż spis" title="Pokaż spis">⟩</button>
+<main>
+  <section class="range" aria-label="Zakres dat">
+    <div class="tiles" id="dayTiles"></div>
+    <div class="presets">
+      <button data-p="all">Wszystkie</button><button data-p="work">Pn–Pt</button><button data-p="wknd">Weekend</button>
+    </div>
+    <button id="make" class="primary">Utwórz PDF</button>
+  </section>
+  <section class="tools">
+    <label>Papier<select id="paper">
+      <option value="A3-poziom">A3 poziomo</option><option value="A3-pion">A3 pionowo</option>
+      <option value="A4-poziom">A4 poziomo</option><option value="A4-pion">A4 pionowo</option>
+    </select></label>
+    <label>Margines<input id="margin" type="number" min="0" max="30" step="1"></label>
+    <label>Tekst<input id="fontSize" type="number" min="9" max="32" step="1"></label>
+    <label>Wygląd<select id="look"><option value="karty">Karty</option><option value="arkusz">Jak w arkuszu</option></select></label>
+    <span class="sep"></span>
+    <button id="byDays" class="btn">Podziel według dni</button>
+    <button id="byBoxes" class="btn">Z checkboxów</button>
+    <button id="undo" class="btn" disabled>Cofnij</button>
+    <label class="chk" title="Gdy treść nie mieści się na kartce, program pomniejsza ją razem z czcionką zamiast dokładać własną stronę"><input type="checkbox" id="fitPage" checked> Zmieść na kartce (skaluj)</label>
+  </section>
+  <section class="desk" id="desk" tabindex="-1">
+    <div class="focusBar" id="focusBar" hidden><i></i><b></b><span></span><button id="focusClose" class="btn">Pokaż całość</button></div>
+    <div class="wrap" id="wrap"><div id="grid"></div><div id="overlay"></div></div>
+    <div class="empty" id="empty" hidden></div>
+  </section>
+  <section class="room" id="roomView">
+    <div class="rtop">
+      <div class="tiles" id="rDays"></div>
+      <div class="rcap" id="rCap"></div>
+      <div class="rclock"><span>Godzina</span><b id="rNow">12:00</b></div>
+    </div>
+    <div class="rtime"><svg id="rChart" preserveAspectRatio="none" role="img" aria-label="Zajętość sali w ciągu dnia"></svg><div class="rticks" id="rTicks"></div><input id="rTime" type="range" aria-label="Godzina"></div>
+    <div class="rbody">
+      <div class="rstage">
+        <div class="halls" id="rHalls"></div>
+        <div class="rtools">
+          <button id="rIns" class="primary">＋ Wstaw przedmiot</button><details class="rmenu"><summary class="btn">✏️ Rysuj ▾</summary><div class="rmpop"><button id="rDrawB" class="btn">🧱 Rysuj salę (obrys)</button><button id="rBuild" class="btn">➕ Dobuduj pomieszczenie</button><button id="rZoneB" class="btn">🟫 Rysuj parkiet</button><button id="rPathB" class="btn">〰️ Rysuj ścieżkę</button><button id="rWallB" class="btn">🚪 Rysuj przepierzenie</button><button id="rMeasure" class="btn">📏 Miarka</button></div></details><details class="rmenu"><summary class="btn">📐 Układ ▾</summary><div class="rmpop"><button id="rPresets" class="btn">🗂 Presety – zapisz / wczytaj układ</button><button id="rOpt" class="btn">✨ Optymalizuj ustawienie</button><button id="rPlanT" class="btn">🕒 Planuj tury</button><button id="rTurn" class="btn">⟳ Obróć salę</button><button id="rRenum" class="btn">🔢 Ponumeruj stoły od nowa</button><button id="rCopy" class="btn">⧉ Kopiuj zaznaczone</button><button id="rPaste" class="btn" disabled>📋 Wklej</button></div></details><button id="rMode" class="btn" title="Tryb pracy sali">⚙ Tryb sali</button><button id="rUndo" class="btn" disabled title="Cofnij (Ctrl+Z)">↶ Cofnij</button><button id="rRedo" class="btn" disabled title="Ponów (Ctrl+Y)">↷</button><button id="rClear" class="btn" title="Wyczyść salę – wybierz, co usunąć">🧹 Wyczyść</button><button id="rPrint" class="btn" title="Drukuj plan sali na wybranej kartce">🖨 Drukuj</button><button id="rSaveP" class="btn" title="Zapisz obecny układ sali jako preset">💾 Zapisz układ</button><span class="zmb"><button type="button" id="rZoomOut" class="btn" aria-label="Pomniejsz">−</button><span id="rZoomV">100%</span><button type="button" id="rZoomIn" class="btn" aria-label="Powiększ">+</button><button type="button" id="rZoomFit" class="btn">Cała sala</button></span><span class="rhelp" tabindex="0" title="Kliknij wymiar ściany lub drzwi, aby je ustawić. Przeciąganie pustego miejsca przesuwa widok, Shift + przeciąganie zaznacza kilka. Kółko myszy to zoom. Prawy przycisk: menu (wstaw, wklej, dobuduj, rozgrupuj).">❔ Pomoc</span><span class="rlg"><i class="g"></i>zajęte<i class="y"></i>nachodzi<i class="f"></i>wolne<i class="m"></i>przesadzeni</span>
+        </div>
+        <div class="radvice" id="rAdvice" hidden></div>
+        <svg id="rPlan" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="rdraw" id="rDrawBar" hidden><span id="rDrawT"></span><label id="rPathWl" class="pwl" hidden>Szerokość (m)<input id="rPathW" type="number" min="0.4" max="5" step="0.1" value="1.2"></label><button type="button" id="rDrawUndo" class="btn">Cofnij punkt</button><button type="button" id="rDrawOk" class="primary">Zamknij salę</button><button type="button" id="rDrawNo" class="btn">Anuluj</button></div>
+        <div id="wallPop" class="wpop" hidden></div><div id="ctxMenu" class="ctxm" hidden></div>
+        <div class="rprops" id="rProps" hidden></div>
+      </div>
+      <div class="rside"><div class="rstats" id="rStats"></div><div id="rSide"></div></div>
+    </div>
+  </section>
+  <section class="menuv" id="menuView">
+    <div class="mnhead"><span class="seg big" id="mnTabs"><button data-v="imp">🎉 Imprezy</button><button data-v="harm">🍽 Posiłki grup</button><button data-v="dania">📖 Dania</button><button data-v="win">🏷 Winietki</button><button data-v="fc">💰 Food cost</button></span><span class="grow"></span><button type="button" id="mnKitchen" class="btn">📺 Ekran kuchni</button><span id="mnSync" class="mnsync"></span></div>
+    <div id="mnBody" class="mnbody"></div>
+  </section>
+  <section class="dane" id="daneView">
+    <div id="dgFlts" class="dgflts" hidden></div><div class="dgwrap" id="dGridWrap">
+      <div class="dgtop"><input id="dgSearch" placeholder="Szukaj grupy" aria-label="Szukaj grupy"><button id="dgNew" class="primary">Nowa grupa</button><button id="dgArch" class="btn" disabled>Do archiwum</button><button id="dgRe" class="btn">Odśwież</button><button id="dgExp" class="btn" title="Eksport widoku po filtrach do Excela lub PDF">⬇ Eksport</button><button id="dgWin" class="btn" title="Winietki A5 dla zaznaczonych / wyfiltrowanych grup">🏷 Winietki grup</button><button id="dgErr" class="btn errb" hidden title="Przejdź do następnej grupy z błędem"></button><label class="dgmax" title="Pobyt dłuższy niż tyle dni będzie oznaczony jako błąd">Max dni<input id="dgMax" type="number" min="1" max="60"></label><button id="dgUndo" class="btn" disabled title="Brak zmian do cofnięcia">↶ Wstecz</button><button id="dgSend" class="btn" disabled>Wyślij do arkusza</button><button id="dgHub" class="btn" title="Goście z innych aplikacji: grupy dzieci, dorosłych, indywidualni">🔗 AS Hub</button><span class="tip">Zmiany czekają w programie (żółte) do „Wyślij do arkusza”. 🔗 przy grupie: liczba osób zmienia się w całym wierszu.</span></div>
+      <div class="dgbox" id="dgBox"><div id="dgTable"></div></div>
+    </div>
+    <div class="dsplit" id="dSplit">
+      <div class="dlist">
+        <div class="dlhead"><button id="dBack" class="btn">Tabela</button><input id="dSearch" placeholder="Szukaj grupy" aria-label="Szukaj grupy"><button id="dNew" class="primary">Nowa</button></div>
+        <div id="dRows"></div>
+      </div>
+      <form class="dform" id="dForm" autocomplete="off"></form>
+    </div>
+  </section>
+  <footer><button id="netB" class="net" title="Stan połączenia"></button><span id="status"></span><span class="hint">Przeciągnij belkę, aby przesunąć podział. Dwuklik na wierszu dodaje belkę, × usuwa.</span><button id="pview" class="btn" title="Wszystkie kartki obok siebie, tak jak wyjdą w PDF">🖨 Widok wydruku</button><button id="zMinus" class="btn zb" title="Pomniejsz">−</button><label class="zm"><input id="zoom" type="range" min="10" max="300" step="1" aria-label="Powiększenie"></label><button id="zPlus" class="btn zb" title="Powiększ">+</button><button id="fit" class="btn" title="Dopasuj do szerokości">Dopasuj</button><button id="zAll" class="btn" title="Pokaż wszystkie kartki w oknie">▦ Wszystkie</button></footer>
+</main>
+<dialog id="dlg">
+  <form method="dialog" id="dlgForm">
+    <h3>Ustawienia</h3>
+    <div class="field"><label for="cfgUrl">Adres mostu Apps Script</label><input id="cfgUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" spellcheck="false"></div>
+    <div class="field"><label for="cfgKey">Klucz mostu</label><div class="keyrow"><input id="cfgKey" type="password" spellcheck="false" autocomplete="off"><button type="button" id="keyEye" class="btn" title="Pokaż / ukryj klucz">👁</button><button type="button" id="keyCopy" class="btn" title="Kopiuj adres mostu i klucz (do wklejenia na innym komputerze)">📋</button></div></div>
+    <div class="field"><label for="cfgFolder">Folder na pliki PDF</label><div class="rowf"><input id="cfgFolder" spellcheck="false"><button type="button" id="cfgPick" class="btn" hidden>Wybierz folder</button></div></div>
+    <button type="button" id="qrShow" class="btn wide">Połącz telefon (kod QR)</button><button type="button" id="qrScanBtn" class="btn wide" hidden>Skanuj kod z komputera</button><div class="licbox"><b>Licencja i moduły</b><p id="licInfo" class="note"></p><div id="licMods" class="mnchips"></div><div class="licrow"><input id="licTok" placeholder="wklej kod licencji z AS Licencje"><button type="button" id="licSet" class="btn">Wprowadź</button></div></div><button type="button" id="kuOpen" class="btn wide">📺 Ekran kuchni</button><label class="chk"><input type="checkbox" id="kuStart"> Uruchamiaj od razu ekran kuchni (tablet / monitor w kuchni)</label><button type="button" id="hubOpen" class="btn wide">🔗 AS Hub – wspólny plik aplikacji</button><button type="button" id="nfOpen" class="btn wide">Utwórz plik dla nowego ośrodka</button><label class="nfn">Folder aktualizacji telefonu (link do folderu na Dysku, puste = domyślny)<input id="updFolder" placeholder="https://drive.google.com/drive/folders/…"></label><button type="button" id="updCheck" class="btn wide" hidden>Sprawdź aktualizacje</button>
+    <menu><button value="cancel" formnovalidate class="btn">Anuluj</button><button value="ok" class="primary">Zapisz</button></menu>
+  </form>
+</dialog>
+<dialog id="qrDlg"><h3>Połącz telefon</h3><p class="qrp">W aplikacji na telefonie wybierz skanowanie i skieruj aparat na ten kod. Zawiera klucz do arkusza, więc nie pokazuj go innym.</p><label class="itg qrmenu"><input type="checkbox" id="qrMenu"><span>Kod dla kuchni: w AS Kolorowanka mini można też wpisywać <b>Menu</b> (posiłki)</span></label><div id="qrBox"></div><menu><button type="button" id="qrClose" class="primary">Zamknij</button></menu></dialog>
+<dialog id="scanDlg"><h3>Zeskanuj kod z komputera</h3><p class="qrp">Na komputerze otwórz Ustawienia i wybierz „Połącz telefon”.</p><div class="scanv"><video id="scanV" playsinline muted></video></div><p class="qrp" id="scanMsg"></p><menu><button type="button" id="scanManual" class="btn">Wpisz ręcznie</button><button type="button" id="scanClose" class="btn">Anuluj</button></menu></dialog>
+<dialog id="presetDlg"><h3>Presety sali</h3>
+  <div class="prow"><input id="prName" placeholder="Nazwa układu, np. Sala 1 obiad 120 osób" aria-label="Nazwa układu"><button type="button" id="prSave" class="primary">Zapisz układ</button></div>
+  <div id="prList"></div>
+  <div class="pfoot"><button type="button" id="prPdf" class="btn">PDF tego układu</button><button type="button" id="prImp" class="btn">⬆ Wczytaj z pliku</button><button type="button" id="prExpAll" class="btn" title="Wszystkie układy w jednym pliku – na inny komputer">⬇ Wszystkie do pliku</button><input id="prFile" type="file" accept=".sala,.json" hidden><span class="grow"></span><button type="button" id="prClose" class="btn">Zamknij</button></div></dialog>
+<dialog id="optDlg"><form method="dialog" id="optForm"><h3>Optymalizacja sali</h3><p class="qrp">Program rozstawi jak najwięcej stołów, zostawiając przejścia, odstęp od ścian i wolne miejsce przy drzwiach. Parkiet i inne strefy zostają puste.</p>
+  <div class="itypes o2" id="oSrc"><button type="button" data-s="cur" class="on">Obecne stoły z sali</button><button type="button" data-s="new">Nowe stoły wg wymiarów</button></div><p class="qrp" id="oCurInfo"></p>
+  <div class="ozb"><button type="button" id="oZone" class="btn">🚫 Zaznacz strefę bez stołów</button><span class="note" id="oZinfo"></span></div>
+  <div class="itypes o2" id="oTypes"><button type="button" data-k="p" class="on">Prostokątny</button><button type="button" data-k="o">Okrągły</button></div>
+  <div class="ifields"><div class="field" id="oWb"><label for="oW">Szerokość stołu (cm)</label><input id="oW" type="number" min="40" max="600" value="180"></div><div class="field" id="oHb"><label for="oH">Głębokość (cm)</label><input id="oH" type="number" min="40" max="300" value="80"></div><div class="field" id="oDb" hidden><label for="oD">Średnica (cm)</label><input id="oD" type="number" min="40" max="400" value="150"></div>
+  <div class="field" id="oSb"><label for="oS">Krzesła przy stole</label><input id="oS" type="number" min="0" max="40" value="6"></div>
+  <div class="field"><label for="oA">Przejście między krzesłami (cm)</label><input id="oA" type="number" min="40" max="300" value="100"></div><div class="field"><label for="oG">Odstęp od ściany (cm)</label><input id="oG" type="number" min="0" max="300" value="60"></div>
+  <div class="field"><label for="oDr">Wolne przy drzwiach (cm)</label><input id="oDr" type="number" min="0" max="500" value="150"></div><div class="field" id="oJb"><label class="ick"><input id="oJ" type="checkbox"> Łącz w długie rzędy</label></div>
+  <div class="field"><label class="ick"><input id="oKeep" type="checkbox" checked> Zostaw stoły K i przedmioty</label></div></div>
+  <menu><button value="cancel" formnovalidate class="btn">Anuluj</button><button value="ok" class="primary">Rozstaw stoły</button></menu></form></dialog>
+<dialog id="hallDlg"><form method="dialog" id="hallForm"><h3>Nowa sala</h3>
+  <div class="field"><label for="hName">Nazwa, taka jak w kolumnie D (np. Kryształowa)</label><input id="hName" list="hList"><datalist id="hList"></datalist></div>
+  <div class="shapes" id="hShapes"></div>
+  <menu><button value="cancel" formnovalidate class="btn">Anuluj</button><button value="ok" class="primary">Utwórz salę</button></menu></form></dialog>
+<dialog id="nfDlg" class="mid"><form method="dialog"><h3>Utwórz plik dla nowego ośrodka</h3>
+<div id="nfStep1"><p class="note">Program zrobi kopię obecnego arkusza w folderze „AS GAST” na Twoim Dysku. Zostaną tylko zakładki potrzebne programowi, bez danych grup, z nowym kluczem mostu.</p>
+<label class="nfn">Nazwa pliku <input id="nfName" maxlength="120"></label><p class="note" id="nfBusy" hidden>Tworzę plik… to może potrwać 1–2 minuty, nie zamykaj okna.</p>
+<menu><button value="cancel" formnovalidate class="btn">Anuluj</button><button type="button" id="nfGo" class="primary">Utwórz plik</button></menu></div>
+<div id="nfStep2" hidden><div id="nfInfo"></div><p class="nfl"><span>Adres mostu</span><input id="nfUrl" placeholder="https://script.google.com/macros/s/…/exec"></p>
+<menu><button value="cancel" formnovalidate class="btn">Zamknij</button><button type="button" id="nfQr" class="btn">Kod QR dla tego pliku</button><button type="button" id="nfSwitch" class="primary">Przełącz program na ten plik</button></menu></div></form></dialog>
+<dialog id="planDlg" class="wide"><form method="dialog"><h3>Planer tur posiłków</h3>
+<p class="note">Wycieczki z pustymi godzinami (kolumny V, W, X) dostają turę. Jednodniówki i wpisane już godziny są stałe. Najpierw wypełniam I turę, potem II i III.</p>
+<div class="plctl"><div><span class="lbl">Tury</span><span class="seg" id="plTurns"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button></span></div>
+<div><span class="lbl">Odstęp</span><span class="seg" id="plStep"><button type="button" data-v="30">30 min</button><button type="button" data-v="45">45 min</button><button type="button" data-v="60">60 min</button></span></div>
+<div class="plhw"><span class="lbl">Sale</span><span id="plHalls"></span></div></div>
+<p class="note" id="plTimes"></p>
+<div id="plAsk" class="plask" hidden><span id="plAskT"></span> <button type="button" id="plMore" class="primary">Tak, dodaj turę</button></div>
+<div id="plOut" class="plout"></div>
+<menu><button type="button" id="plReload" class="btn">Odśwież wycieczki</button><button value="cancel" formnovalidate class="btn">Zamknij</button><button type="button" id="plApply" class="primary" disabled>Wpisz godziny do arkusza</button></menu></form></dialog>
+<dialog id="dishDlg" class="mid"><form method="dialog" id="dishForm"><button value="ok" tabindex="-1" aria-hidden="true" class="defbtn"></button><h3 id="dshTitle">Danie</h3>
+<div class="dshg"><label class="nfn">Nazwa<input id="dshName" maxlength="120" required></label><label class="nfn">Kategoria<input id="dshKat" list="dshKats" maxlength="40"><datalist id="dshKats"></datalist></label></div>
+<div class="nfn"><span>Dla kogo</span><span class="seg" id="dshDla"><button type="button" data-v="dzieci">Dzieci</button><button type="button" data-v="dorośli">Dorośli (okolicznościowe)</button><button type="button" data-v="wszyscy">Wszyscy</button></span></div>
+<label class="nfn">Opis na winietkę (opcjonalnie)<textarea id="dshOpis" rows="2" maxlength="300"></textarea></label>
+<div class="nfn"><span>Alergeny (opcjonalnie)</span><div class="mnchips" id="dshAl"></div></div>
+<div class="nfn"><span>Znaczniki</span><div class="mnchips" id="dshZn"></div></div>
+<menu><button value="del" id="dshDel" class="btn danger" formnovalidate>Usuń</button><span class="grow"></span><button value="cancel" formnovalidate class="btn">Anuluj</button><button value="ok" class="primary">Zapisz</button></menu></form></dialog>
+<dialog id="pickDlg" class="wide"><form method="dialog" id="pickForm"><button value="ok" tabindex="-1" aria-hidden="true" class="defbtn"></button><h3 id="pkTitle">Posiłek</h3>
+<div class="pkh"><span class="seg" id="pkForma"><button type="button" data-v="szwedzki">Stół szwedzki</button><button type="button" data-v="serwowany">Serwowany</button></span><input id="pkUw" placeholder="Uwagi do posiłku (opcjonalnie)" maxlength="200"></div>
+<div class="pkg"><div class="pkl"><input id="pkQ" placeholder="Szukaj albo wpisz nowe danie, Enter dodaje" aria-label="Szukaj dania"><div class="pkk" id="pkKats"></div><div class="pklist" id="pkList"></div></div>
+<div class="pkr"><b>Wybrane (<span id="pkCount">0</span>)</b><ol id="pkSel" class="pksel"></ol></div></div>
+<menu><button value="clear" class="btn danger" formnovalidate>Wyczyść posiłek</button><span class="grow"></span><button value="cancel" formnovalidate class="btn">Anuluj</button><button value="ok" class="primary">Zapisz</button></menu></form></dialog>
+<dialog id="mailDlg" class="wide"><form method="dialog" id="mailForm"><button value="ok" tabindex="-1" aria-hidden="true" class="defbtn"></button><h3>✉ Podsumowanie ustaleń</h3>
+<div class="dshg"><label class="nfn">Do (kilka adresów po przecinku)<input id="imTo" inputmode="email"></label><label class="nfn">Temat<input id="imSubj" maxlength="200"></label></div>
+<div class="mnbar" id="imKont"></div>
+<div class="mnbar"><label class="itg"><input type="checkbox" id="imPlan"><span>Dołącz plan sali</span></label><label class="itg"><input type="checkbox" id="imCc"><span>Kopia do mnie</span></label></div>
+<div id="imPrev" class="imprev"></div>
+<menu><button value="cancel" formnovalidate class="btn">Anuluj</button><button value="ok" id="imSend" class="primary">Wyślij</button></menu></form></dialog>
+<dialog id="bzDlg" class="full"><form method="dialog" class="bzf"><div class="bzh"><h3 id="bzTitle">Szwedzki stół</h3><span class="grow"></span><span class="seg" id="bzMeal"><button type="button" data-v="Śniadanie">☕ Śniadanie</button><button type="button" data-v="Obiad">🍲 Obiad</button><button type="button" data-v="Kolacja">🌙 Kolacja</button></span>
+<label class="if"><span>Menu z dnia</span><input type="date" id="bzDate"></label><label class="if"><span>Długość (cm)</span><input id="bzW" type="number" min="60" max="2000"></label><label class="if"><span>Szerokość (cm)</span><input id="bzH" type="number" min="40" max="400"></label><button value="cancel" class="btn">Zamknij</button></div>
+<div class="bzg"><aside class="bzl"><b>Dania z menu</b><div id="bzDishes" class="bzdl"></div><b>Dodatki</b><div id="bzExtra" class="bzxl"></div></aside>
+<div class="bzc"><div class="mnbar"><button type="button" id="bzAuto" class="primary">✨ Ułóż automatycznie</button><button type="button" id="bzDir" class="btn">Kierunek</button><button type="button" id="bzCopy" class="btn">⧉ Kopiuj z innego posiłku</button><span class="grow"></span><span id="bzInfo" class="muted"></span><button type="button" id="bzCards" class="btn">🏷 Winietki w tej kolejności</button><button type="button" id="bzPdf" class="btn">🖨 Plan PDF</button></div><div id="bzCanvas" class="bzcv"></div></div>
+<aside class="bzr" id="bzProps"></aside></div></form></dialog>
+<dialog id="bzPick" class="mid"><form method="dialog"><h3>Który stół szwedzki?</h3><div id="bzPickList" class="nfo"></div><menu><button value="cancel" class="btn">Anuluj</button></menu></form></dialog>
+<dialog id="wpDlg" class="wide"><form method="dialog"><h3 id="wpTitle">Winietki</h3>
+<div class="mnbar"><label class="if"><span>Szablon</span><select id="wpTpl"></select></label><label class="if"><span>Papier</span><select id="wpPaper"><option value="A4">A4 (np. 4× A6)</option><option value="A3">A3 (np. 8× A6)</option><option value="A6">Pojedyncze kartki</option></select></label><label class="itg"><input type="checkbox" id="wpAl" checked><span>Pokaż alergeny</span></label><span class="grow"></span><span id="wpInfo" class="muted"></span></div>
+<div id="wpPrev" class="wpprev"></div>
+<menu><button value="cancel" class="btn">Anuluj</button><button type="button" id="wpGo" class="primary">🖨 Drukuj PDF</button></menu></form></dialog>
+<dialog id="rmDlg" class="mid"><form method="dialog" id="rmForm"><h3 id="rmTitle">Tryb pracy sali</h3>
+<label class="itg big"><input type="checkbox" id="rmGrupy"><span><b>Jadalnia – grupy z kolorowanki</b><br><small>Oś czasu, obłożenie krzeseł grupami, planer tur.</small></span></label>
+<label class="itg big"><input type="checkbox" id="rmGoscie"><span><b>Impreza z winietkami</b><br><small>Imienne miejsca: lista gości z Excela, rozsadzanie, winietki na stoły.</small></span></label>
+<p class="note">Stoły szwedzkie działają zawsze: Wstaw przedmiot → Szwedzki stół.</p>
+<menu><button value="cancel" class="btn">Anuluj</button><button value="ok" class="primary">Zapisz</button></menu></form></dialog>
+<dialog id="gpDlg" class="mid"><form method="dialog" id="gpForm"><h3>Wklej listę gości</h3><p class="note">Skopiuj kolumny z Excela (Lp, Imię i nazwisko, opcjonalnie Stół) i wklej tutaj. Może być też jedno nazwisko w wierszu.</p>
+<textarea id="gpText" rows="12" class="gpt"></textarea><menu><button value="cancel" class="btn">Anuluj</button><button value="ok" class="primary">Wczytaj</button></menu></form></dialog>
+<dialog id="hubDlg" class="full"><form method="dialog" class="bzf"><div class="bzh"><h3>🔗 AS Hub</h3><span id="hubFile" class="note"></span><span class="grow"></span><label class="chk"><input type="checkbox" id="hubAll"> Pokaż minione</label><span id="hubState" class="note"></span><button type="button" id="hubRe" class="btn">Odśwież</button><button type="button" id="hubSave" class="primary" disabled>Zapisz w AS Hub</button><button value="cancel" class="btn">Zamknij</button></div><p id="hubMsg" class="note"></p><div id="hubBody" class="hubb"></div></form></dialog>
+<div id="kitchen" hidden><div class="kutop"><b class="kulogo">AS GAST · Kuchnia</b><button type="button" id="kuPrev" class="kubtn">‹</button><span id="kuDate"></span><button type="button" id="kuNext" class="kubtn">›</button><button type="button" id="kuToday" class="kubtn">Dziś</button><span class="grow"></span><span id="kuClock"></span><button type="button" id="kuFull" class="kubtn" title="Pełny ekran">⛶</button><button type="button" id="kuClose" class="kubtn" title="Zamknij">✕</button></div><div id="kuBody"></div></div>
+<dialog id="clrDlg" class="mid"><form method="dialog"><h3>🧹 Wyczyść salę</h3><p class="note">Zaznacz, co usunąć. Reszta zostaje na swoim miejscu.</p><div id="clrList" class="clrl"></div><menu><button value="cancel" formnovalidate class="btn">Anuluj</button><button type="button" id="clrOk" class="primary">Usuń zaznaczone</button></menu></form></dialog>
+<dialog id="fcDlg" class="mid"><form method="dialog"><h3 id="fcDT"></h3><div id="fcDB"></div><menu><button value="cancel" formnovalidate class="btn">Zamknij</button><button type="button" id="fcDOk" class="primary">Zapisz</button></menu></form></dialog>
+<dialog id="konfDlg"><form method="dialog" id="konfForm"><h3>Konflikt z arkuszem</h3><p class="note" id="konfInfo"></p><div id="konfList" class="konfl"></div><menu><button value="ok" class="btn">Zapisz wybór</button><button value="all" class="primary">Wszędzie moje</button></menu></form></dialog>
+<dialog id="asgDlg"><form method="dialog" id="asgForm"><h3 id="asgTitle">Grupy przy stole</h3><p class="note">Zaznaczone grupy siadają tu w pierwszej kolejności, a inne grupy nie mogą zająć tego stołu. Bez zaznaczeń może siedzieć każda grupa.</p><div id="asgList" class="asgl"></div><menu><button type="button" id="asgClear" class="btn">Wyczyść</button><button value="cancel" formnovalidate class="btn">Anuluj</button><button value="ok" class="primary">Zapisz</button></menu></form></dialog>
+<dialog id="insDlg"><form method="dialog" id="insForm"><h3>Wstaw przedmiot</h3>
+  <div class="itypes" id="insTypes"><button data-k="p">Stół prostokątny</button><button data-k="o">Stół okrągły</button><button data-k="koktajl">Stół koktajlowy</button><button data-k="c">Krzesło</button><button data-k="bufet">Bufet</button><button data-k="slup">Słup</button><button data-k="karm">👶 Krzesełko do karmienia</button><button data-k="inny">Inny</button><button data-k="ksztalt">Własny kształt</button></div>
+  <div class="ityp" id="insPre"></div>
+  <div class="ifields"><div class="field"><label for="iD">Średnica (cm)</label><input id="iD" type="number" min="30" max="600"></div>
+  <div class="field"><label for="iW">Szerokość (cm)</label><input id="iW" type="number" min="20" max="1500"></div>
+  <div class="field"><label for="iH">Głębokość (cm)</label><input id="iH" type="number" min="20" max="1500"></div>
+  <div class="field"><label for="iS">Krzesła</label><input id="iS" type="number" min="0" max="60"></div>
+  <div class="field"><label for="iL">Nazwa</label><input id="iL" maxlength="24"></div>
+  <div class="field wide2"><label for="iO">Opis (co to jest, uwagi)</label><textarea id="iO" rows="2" maxlength="300" placeholder="np. stół z napojami, szafa chłodnicza, scena…"></textarea></div>
+  <div class="isave" id="iSaveBox"><input id="iTypN" maxlength="30" placeholder="nazwa typu, np. Prostokąt 182×75"><button type="button" id="iTypSave" class="btn">💾 Zapisz jako typ stołu</button></div>
+  <p class="note" id="iKsz" hidden>Po kliknięciu „Rysuj” zaznaczasz na planie kolejne narożniki przedmiotu (siatka 10 cm). Kliknij pierwszy punkt albo „Gotowe”, aby zamknąć kształt.</p>
+  <div class="field" id="iKbox"><label class="ick"><input id="iK" type="checkbox"> Stół K (kadra)</label></div>
+  <div class="field"><label for="iN">Ile sztuk</label><input id="iN" type="number" min="1" max="50" value="1"></div></div>
+  <menu><button value="cancel" formnovalidate class="btn">Anuluj</button><button value="ok" class="primary">Wstaw</button></menu></form></dialog>
+<script src="qrcode.js"></script>
+<script src="jsqr.js"></script>
+<script>window.MINI_BUILD=66</script><script src="mini.js"></script><script src="platform.js"></script>
+<script src="app.js"></script>
+<script src="room.js"></script>
+<script src="xlsx.js"></script><script src="dane.js"></script>
+<script src="sync.js"></script>
+<script src="plan.js"></script>
+<script src="nowy.js"></script>
+<script src="aktual.js"></script>
+<script src="dania_wzor.js"></script>
+<script src="menu.js"></script>
+<script src="imprezy.js"></script>
+<script src="szwed.js"></script>
+<script src="wzory_k_img.js"></script><script src="winietki.js"></script>
+<script src="goscie.js"></script>
+<script src="foodcost.js"></script><script src="hub.js"></script><script src="kuchnia.js"></script><script src="lic.js"></script><script src="jadlospis.js"></script><script src="wyglad.js"></script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function(){});</script>
+</body>
+</html>
