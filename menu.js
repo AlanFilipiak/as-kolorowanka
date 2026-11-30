@@ -35,7 +35,8 @@ async function loadTab(tab){ const c=await cacheGet('tab_'+tab); if(c&&c.wiersze
   else applyEdits(tab); }
 function applyEdits(tab){ const T=MN.T[tab], m=new Map(T.wiersze.map(r=>[keyOf(tab,r),r]));
   MN.edits[tab].forEach((r,k)=>{ if(r) m.set(k,r); else m.delete(k); }); T.wiersze=[...m.values()]; }
-function setRow(tab,key,row){ MN.edits[tab].set(key,row); applyEdits(tab); cacheSet('tab_'+tab,MN.T[tab]); cacheSet('tab_edits_'+tab,[...MN.edits[tab]]); saveSoon(tab); }
+const ZM=/\s*⟦ZMIANA ([^⟧·]+?)(?: · było: ([^⟧]*))?⟧\s*$/;
+function setRow(tab,key,row,opt){ if(tab==='Menu'&&row&&!(opt&&opt.clearZ)){ const old=rows('Menu').find(x=>keyOf('Menu',x)===key), om=old&&String(old[5]||'').match(ZM); if(om&&!ZM.test(String(row[5]||''))) row=row.slice(0,5).concat([(String(row[5]||'').trim()+' '+om[0].trim()).trim()]); } MN.edits[tab].set(key,row); applyEdits(tab); cacheSet('tab_'+tab,MN.T[tab]); cacheSet('tab_edits_'+tab,[...MN.edits[tab]]); saveSoon(tab); }
 function saveSoon(tab){ clearTimeout(MN.timer[tab]); MN.timer[tab]=setTimeout(()=>save(tab),1200); drawSync(); }
 async function save(tab,again){ if(MN.busy[tab]){ saveSoon(tab); return; } if(!MN.edits[tab].size) return; MN.busy[tab]=true; drawSync();
   const sent=new Map(MN.edits[tab]), T=MN.T[tab];
@@ -105,7 +106,7 @@ function renameInMenu(a,b){ rows('Menu').forEach(r=>{ const l=splitD(r[4]); if(l
 const splitD=s=>String(s||'').split('|').map(x=>x.trim()).filter(Boolean);
 
 /* ---------- Harmonogram ---------- */
-function entry(dIso,meal){ const k=`${pl(dIso)}|${meal}|${MN.dla}`; const r=rows('Menu').find(x=>keyOf('Menu',x)===k); return r?{forma:r[3]||'serwowany',dania:splitD(r[4]),uwagi:r[5]||'',r}:null; }
+function entry(dIso,meal){ const k=`${pl(dIso)}|${meal}|${MN.dla}`; const r=rows('Menu').find(x=>keyOf('Menu',x)===k); if(!r) return null; const raw=String(r[5]||''), m=raw.match(ZM); return {forma:r[3]||'serwowany',dania:splitD(r[4]),uwagi:raw.replace(ZM,'').trim(),zmiana:m?{t:m[1].trim(),prev:splitD(m[2])}:null,r}; }
 function drawHarm(){ if(MN.view==='dzien') return drawDay(); return drawWeek(); }
 function viewSeg(){ return `<span class="seg" id="mnView"><button data-v="dzien"${MN.view==='dzien'?' class="on"':''}>Dzień</button><button data-v="tydz"${MN.view==='tydz'?' class="on"':''}>Tydzień</button></span>`; }
 function bindViewSeg(){ document.querySelectorAll('#mnView button').forEach(b=>b.onclick=()=>{ MN.view=b.dataset.v; drawHarm(); }); }
@@ -180,7 +181,7 @@ function drawDay(){ if(MN.dayIso==null) MN.dayIso=today(); const t0=today(), wk=
     return `<section class="mcard${e&&e.dania.length?'':' none'}" data-m="${m}"><div class="mch"><span class="mico">${MEAL_IKO[m]||'🍽'}</span><div class="mct"><b>${m}</b><small>${esc(info)}</small></div><span class="grow"></span>
       <span class="seg sm"><button data-f="szwedzki"${forma==='szwedzki'?' class="on"':''}>Szwedzki</button><button data-f="serwowany"${forma==='serwowany'?' class="on"':''}>Serwowany</button></span></div>
       <div class="mtiles" tabindex="0" role="button" aria-label="Wybierz dania: ${m}">${e&&e.dania.length?e.dania.map(x=>{ const d=dishByName(x); return `<span class="dtile${d?'':' unk'}"><i>${catIcon(d&&d.kat)}</i>${esc(x)}${d&&d.al.length?`<em>${d.al.join(',')}</em>`:''}</span>`; }).join(''):'<span class="mempty">+ Dodaj dania</span>'}</div>
-      ${e&&e.uwagi?`<p class="muw">${esc(e.uwagi)}</p>`:''}
+      ${e&&e.uwagi?`<p class="muw">${esc(e.uwagi)}</p>`:''}${e&&e.zmiana?`<p class="zmb"><b>⟳ ZMIANA ${esc(e.zmiana.t)}</b>${e.zmiana.prev.length?` · było: <s>${esc(e.zmiana.prev.join(', '))}</s>`:''}</p>`:''}
       <div class="mcf">${e&&e.dania.length?`<button class="btn" data-win="${m}">🏷 Winietki</button>`:''}<button class="btn" data-edit="${m}">✎ Dania</button>${forma==='szwedzki'?`<button class="primary" data-szwed="${m}">🍽 Ustaw szweda</button>`:''}</div></section>`; }).join('')+'</div>';
   $('mnBody').innerHTML=h;
   $('dPrev').onclick=()=>{ MN.dayIso=addDays(MN.dayIso,-7); drawDay(); }; $('dNext').onclick=()=>{ MN.dayIso=addDays(MN.dayIso,7); drawDay(); }; $('dToday').onclick=()=>{ MN.dayIso=today(); drawDay(); };
@@ -194,5 +195,5 @@ function drawDay(){ if(MN.dayIso==null) MN.dayIso=today(); const t0=today(), wk=
     c.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ const e=entry(MN.dayIso,m); setRow('Menu',`${pl(MN.dayIso)}|${m}|${MN.dla}`,[pl(MN.dayIso),m,MN.dla,b.dataset.f,e?e.dania.join(' | '):'',e?e.uwagi:'']); drawDay(); });
     const wn=c.querySelector('[data-win]'); if(wn) wn.onclick=()=>{ const e=entry(MN.dayIso,m); if(e&&window.WINIETKI) WINIETKI.printDishes(e.dania,{tytul:`${m} ${pl(MN.dayIso)}`,meal:m,date:MN.dayIso}); };
     const sz=c.querySelector('[data-szwed]'); if(sz) sz.onclick=()=>{ if(window.BUFFET) BUFFET.openFor(MN.dayIso,m); }; }); }
-window.MENU={pick:(d,m,dla)=>{ if(dla) MN.dla=dla; pickOpen(d,m); },loadTab,setRow,rows,mealStats,POSILKI,T:MN.T,redraw:()=>{ try{ draw(); }catch(e){} },dishes,entry:(d,m,dla)=>{ const o=MN.dla; MN.dla=dla||o; const e=entry(d,m); MN.dla=o; return e; },ALERGENY,load:()=>Promise.all([loadTab('Dania'),loadTab('Menu')])};
+window.MENU={ZM,pick:(d,m,dla)=>{ if(dla) MN.dla=dla; pickOpen(d,m); },loadTab,setRow,rows,mealStats,POSILKI,T:MN.T,redraw:()=>{ try{ draw(); }catch(e){} },dishes,entry:(d,m,dla)=>{ const o=MN.dla; MN.dla=dla||o; const e=entry(d,m); MN.dla=o; return e; },ALERGENY,load:()=>Promise.all([loadTab('Dania'),loadTab('Menu')])};
 })();

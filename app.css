@@ -585,3 +585,19 @@ body.sala>aside,body.dane-on>aside{display:none}body.sala main,body.dane-on main
 .jpdlg .row{display:flex;justify-content:flex-end;gap:8px}
 @media (max-width:900px){.jbody{grid-template-columns:1fr;overflow:auto}.jday{border:0}.jc{min-height:56px}.jm{display:none}}
 @media (max-width:900px){.jcal{flex:none}.jgrid{flex:none;overflow:visible;grid-auto-rows:auto;gap:4px}.jc{min-height:44px;padding:4px 5px}.jhd{gap:4px}}
+#kitchen.classic{bottom:auto;box-shadow:0 4px 20px #0008}#kitchen.classic #kuBody{display:none}
+body.ku-classic .topbar,body.ku-classic .range,body.ku-classic .tools,body.ku-classic>aside,body.ku-classic .asideopen,body.ku-classic footer .hint,body.ku-classic #pview,body.ku-classic #mostWarn{display:none!important}
+body.ku-classic main{grid-column:1/-1;padding-top:62px}
+/* znacznik zmiany menu */
+.jzm,.zmb{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:5px 8px;border-radius:8px;background:#f5a62322;border:1px solid #f5a623;font-size:12px}.jzm b,.zmb b{color:#e8833a}.jzm s,.zmb s{opacity:.75}.jzm .lnk{margin-left:auto;color:#e8833a}
+.jmeal.zm{border-color:#f5a623}.jm.z{color:#e8833a;font-weight:700}
+.kudish.zm{border:2px solid #f5a623}.kuzm{font-style:normal;color:#ffb347;margin-left:6px}.kuprev{display:block;font-size:14px;font-weight:500;color:#9fb0cc;margin-top:4px}
+.jweek{display:flex;gap:4px;padding:8px 10px;overflow-x:auto;align-items:stretch}.jweek .btn{padding:0 10px}
+.jwd{all:unset;cursor:pointer;flex:1;min-width:40px;display:flex;flex-direction:column;align-items:center;padding:6px 2px;border-radius:12px;background:var(--panel2);border:1px solid var(--line2)}
+.jwd small{font-size:11px;color:var(--muted);text-transform:uppercase}.jwd b{font-size:19px}.jwd i{font-style:normal;height:14px;font-size:12px;color:#2ecc8a}.jwd.today b{color:#2ecc8a}.jwd.on{background:#2ecc8a;border-color:#2ecc8a}.jwd.on small,.jwd.on b,.jwd.on i{color:#06281a}
+body.jad-on .jadv.jmini{display:flex;flex-direction:column;overflow:auto}.jadv.jmini>*{flex-shrink:0}.jadv.jmini .jday{border:0;overflow:visible;padding:10px 12px}.jadv.jmini .jbar{padding:8px 10px}
+.jro{font-size:12px;color:var(--muted);padding:3px 8px;border:1px solid var(--line2);border-radius:99px}
+.jmeal.ro li{font-size:17px;padding:6px 8px}.juwr{margin:2px 0 0;font-size:13px;color:var(--muted)}
+@media (orientation:landscape) and (max-height:600px){.jadv.jmini .jday{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.jadv.jmini .jday h3{grid-column:1/-1}}
+
+html.mini #kuBody{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}

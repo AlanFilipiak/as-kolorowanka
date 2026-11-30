@@ -8,8 +8,13 @@ const DNI=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','s
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const ent=(d,m)=>window.MENU&&MENU.entry?MENU.entry(d,m,J.dla):null;
 const monday=d=>{ const x=new Date(d+'T12:00:00Z'); return addDays(d,-((x.getUTCDay()+6)%7)); };
-function put(d,m,dania,uw){ const e=ent(d,m), k=`${pl(d)}|${m}|${J.dla}`; if(!dania.length&&!(uw||'').trim()){ if(e) MENU.setRow('Menu',k,null); return; }
-  MENU.setRow('Menu',k,[pl(d),m,J.dla,e?e.forma:(m==='Obiad'?'serwowany':'szwedzki'),dania.join(' | '),uw!=null?uw:(e?e.uwagi:'')]); }
+const canEd=()=>!window.MINI||!!(typeof cfg!=='undefined'&&cfg.menuEd);
+function put(d,m,dania,uw){ const e=ent(d,m), k=`${pl(d)}|${m}|${J.dla}`; if(!dania.length&&!(uw||'').trim()&&!(e&&e.zmiana)){ if(e) MENU.setRow('Menu',k,null); return; }
+  let u=uw!=null?uw:(e?e.uwagi:''); J.fresh=J.fresh||new Set(); if(!e||!e.dania.length) J.fresh.add(k); const changed=e&&e.dania.length&&!J.fresh.has(k)&&e.dania.join('|')!==dania.join('|');
+  if(window.MINI&&changed){ const n=new Date(), p2=x=>String(x).padStart(2,'0'), prev=e.zmiana?e.zmiana.prev:e.dania; u=(u+` ⟦ZMIANA ${p2(n.getDate())}.${p2(n.getMonth()+1)} ${p2(n.getHours())}:${p2(n.getMinutes())}${prev.length?' · było: '+prev.join(' | '):''}⟧`).trim(); }
+  MENU.setRow('Menu',k,[pl(d),m,J.dla,e?e.forma:(m==='Obiad'?'serwowany':'szwedzki'),dania.join(' | '),u]); }
+function clearZ(d,m){ const e=ent(d,m); if(!e) return; MENU.setRow('Menu',`${pl(d)}|${m}|${J.dla}`,[pl(d),m,J.dla,e.forma,e.dania.join(' | '),e.uwagi],{clearZ:true}); }
+const zmB=e=>e&&e.zmiana?`<div class="jzm"><b>⟳ ZMIANA ${esc(e.zmiana.t)}</b>${e.zmiana.prev.length?`<span>było: <s>${esc(e.zmiana.prev.join(', '))}</s></span>`:''}${window.MINI?'':`<button type="button" class="lnk" data-zx="1" title="Usuń znacznik zmiany">✕</button>`}</div>`:'';
 function dom(){ if($('jadView')) return; const s=document.createElement('section'); s.className='jadv'; s.id='jadView'; document.querySelector('main').appendChild(s); }
 async function open(){ if(typeof R!=='undefined'&&R.on) setView(false); if(typeof daneOff==='function') daneOff(); document.body.classList.remove('menu-on');
   ['navK','navD','navS','navM'].forEach(i=>{ const b=$(i); if(b) b.classList.remove('on'); }); $('navJ').classList.add('on');
@@ -19,25 +24,37 @@ function off(){ if(!J.on) return; J.on=false; document.body.classList.remove('ja
 function draw(){ if(!J.on) return; const v=$('jadView'), [y,mo]=J.mon.split('-').map(Number), first=`${J.mon}-01`, start=monday(first), t0=today();
   const last=new Date(Date.UTC(y,mo,0)).toISOString().slice(0,10), end=addDays(monday(last),6), cells=[]; for(let d=start;d<=end;d=addDays(d,1)) cells.push(d);
   const cell=d=>{ const out=d.slice(0,7)!==J.mon, x=new Date(d+'T12:00:00Z'), we=[0,6].includes(x.getUTCDay());
-    return `<button type="button" class="jc${out?' out':''}${d===J.day?' on':''}${d===t0?' today':''}${we?' we':''}" data-d="${d}"><span class="jn">${+d.slice(8)}</span>${MEALS.map(m=>{ const e=ent(d,m); return e&&e.dania.length?`<span class="jm"><i>${IK[m]}</i>${esc(e.dania.join(' · '))}</span>`:''; }).join('')}</button>`; };
+    return `<button type="button" class="jc${out?' out':''}${d===J.day?' on':''}${d===t0?' today':''}${we?' we':''}" data-d="${d}"><span class="jn">${+d.slice(8)}</span>${MEALS.map(m=>{ const e=ent(d,m); return e&&e.dania.length?`<span class="jm${e.zmiana?' z':''}"><i>${e.zmiana?'⟳':IK[m]}</i>${esc(e.dania.join(' · '))}</span>`:''; }).join('')}</button>`; };
   const D=J.day, dx=new Date(D+'T12:00:00Z');
-  const meal=m=>{ const e=ent(D,m), L=e?e.dania:[]; return `<div class="jmeal" data-m="${m}"><h4><i>${IK[m]}</i>${m}<span class="grow"></span><button type="button" class="btn sm" data-list="${m}" title="Wybierz z listy dań">📖 z listy</button></h4>
+  const ED=canEd();
+  const meal=m=>{ const e=ent(D,m), L=e?e.dania:[]; if(!ED) return `<div class="jmeal ro${e&&e.zmiana?' zm':''}" data-m="${m}"><h4><i>${IK[m]}</i>${m}</h4>${zmB(e)}<ul>${L.map(x=>`<li><span>${esc(x)}</span></li>`).join('')||'<li class="em">brak menu</li>'}</ul>${e&&e.uwagi?`<p class="juwr">${esc(e.uwagi)}</p>`:''}</div>`;
+    return `<div class="jmeal${e&&e.zmiana?' zm':''}" data-m="${m}"><h4><i>${IK[m]}</i>${m}<span class="grow"></span><button type="button" class="btn sm" data-list="${m}" title="Wybierz z listy dań">📖 z listy</button></h4>${zmB(e)}
     <ul>${L.map((x,i)=>`<li><span>${esc(x)}</span><button type="button" class="ic" data-up="${i}" title="W górę"${i?'':' disabled'}>↑</button><button type="button" class="ic" data-rm="${i}" title="Usuń">✕</button></li>`).join('')||'<li class="em">nic jeszcze</li>'}</ul>
     <input list="jadDl" data-add="${m}" placeholder="+ wpisz danie i Enter"><input class="juw" data-uw="${m}" value="${esc(e?e.uwagi:'')}" placeholder="uwagi (np. godz., bez glutenu)"></div>`; };
+  const wk=monday(D), week=Array.from({length:7},(_,i)=>addDays(wk,i)), strip=`<div class="jweek"><button type="button" class="btn" id="jwP" aria-label="Poprzedni tydzień">‹</button>${week.map(d=>{ const x=new Date(d+'T12:00:00Z'), has=MEALS.some(m=>{ const e=ent(d,m); return e&&e.dania.length; }), z=MEALS.some(m=>{ const e=ent(d,m); return e&&e.zmiana; }); return `<button type="button" class="jwd${d===D?' on':''}${d===t0?' today':''}" data-d="${d}"><small>${['nd','pn','wt','śr','cz','pt','sb'][x.getUTCDay()]}</small><b>${+d.slice(8)}</b><i>${z?'⟳':has?'•':''}</i></button>`; }).join('')}<button type="button" class="btn" id="jwN" aria-label="Następny tydzień">›</button></div>`;
+  if(window.MINI){ v.classList.add('jmini'); v.innerHTML=`<div class="jbar"><span class="jmon">${MIES[+D.slice(5,7)-1]} ${D.slice(0,4)}</span><button type="button" class="btn" id="jToday">Dziś</button><span class="seg" id="jDla"><button data-v="dzieci"${J.dla==='dzieci'?' class="on"':''}>Dzieci</button><button data-v="dorośli"${J.dla==='dorośli'?' class="on"':''}>Dorośli</button></span>${ED?'':'<span class="jro">tylko podgląd</span>'}</div>${strip}<div class="jday"><h3>${DNI[dx.getUTCDay()]} <small>${pl(D)}</small></h3>${MEALS.map(meal).join('')}</div><datalist id="jadDl">${(window.MENU?MENU.dishes():[]).map(d=>`<option value="${esc(d.nazwa)}">`).join('')}</datalist>`; bindDay(v,D,y,mo); return; }
   v.innerHTML=`<div class="jbar"><button type="button" class="btn" id="jPrev" aria-label="Poprzedni miesiąc">‹</button><b class="jmon">${MIES[mo-1]} ${y}</b><button type="button" class="btn" id="jNext" aria-label="Następny miesiąc">›</button><button type="button" class="btn" id="jToday">Dziś</button>
     <span class="seg" id="jDla"><button data-v="dzieci"${J.dla==='dzieci'?' class="on"':''}>Dzieci</button><button data-v="dorośli"${J.dla==='dorośli'?' class="on"':''}>Dorośli</button></span><span class="grow"></span>
     <button type="button" class="btn" id="jCopy" title="Skopiuj menu tego dnia na następny dzień">⧉ Na jutro</button>${window.WEBAPP?"":`<button type="button" class="primary" id="jPrint">🖨 Drukuj menu</button>`}</div>
    <div class="jbody"><div class="jcal"><div class="jhd">${['pn','wt','śr','cz','pt','sb','nd'].map(x=>`<span>${x}</span>`).join('')}</div><div class="jgrid">${cells.map(cell).join('')}</div></div>
    <div class="jday"><h3>${DNI[dx.getUTCDay()]} <small>${pl(D)}</small></h3>${MEALS.map(meal).join('')}</div></div>
    <datalist id="jadDl">${(window.MENU?MENU.dishes():[]).map(d=>`<option value="${esc(d.nazwa)}">`).join('')}</datalist>`;
+  bindDay(v,D,y,mo); }
+function bindDay(v,D,y,mo){ const on=(id,f)=>{ const e=$(id); if(e) e.onclick=f; };
+  on('jwP',()=>{ J.day=addDays(D,-7); J.mon=J.day.slice(0,7); draw(); }); on('jwN',()=>{ J.day=addDays(D,7); J.mon=J.day.slice(0,7); draw(); });
+  v.querySelectorAll('.jwd').forEach(b=>b.onclick=()=>{ J.day=b.dataset.d; J.mon=J.day.slice(0,7); draw(); });
+  v.querySelectorAll('[data-zx]').forEach(b=>b.onclick=()=>{ clearZ(D,b.closest('.jmeal').dataset.m); draw(); });
+  if(!$('jPrev')){ on('jToday',()=>{ J.day=today(); J.mon=J.day.slice(0,7); draw(); }); v.querySelectorAll('#jDla button').forEach(b=>b.onclick=()=>{ J.dla=b.dataset.v; draw(); }); if(!canEd()) return; }
+  else {
   $('jPrev').onclick=()=>{ const d=new Date(Date.UTC(y,mo-2,1)); J.mon=d.toISOString().slice(0,7); draw(); };
   $('jNext').onclick=()=>{ const d=new Date(Date.UTC(y,mo,1)); J.mon=d.toISOString().slice(0,7); draw(); };
   $('jToday').onclick=()=>{ J.day=today(); J.mon=J.day.slice(0,7); draw(); };
   v.querySelectorAll('#jDla button').forEach(b=>b.onclick=()=>{ J.dla=b.dataset.v; draw(); });
   v.querySelectorAll('.jc').forEach(b=>b.onclick=()=>{ J.day=b.dataset.d; if(J.day.slice(0,7)!==J.mon) J.mon=J.day.slice(0,7); draw(); });
-  $('jCopy').onclick=()=>{ const n=addDays(D,1); MEALS.forEach(m=>{ const e=ent(D,m); if(e) put(n,m,e.dania.slice(),e.uwagi); }); J.day=n; J.mon=n.slice(0,7); draw(); status('Skopiowano menu na '+pl(n)+'.'); };
+  }
+  if($('jCopy')) $('jCopy').onclick=()=>{ const n=addDays(D,1); MEALS.forEach(m=>{ const e=ent(D,m); if(e) put(n,m,e.dania.slice(),e.uwagi); }); J.day=n; J.mon=n.slice(0,7); draw(); status('Skopiowano menu na '+pl(n)+'.'); };
   if($('jPrint')) $('jPrint').onclick=printDlg;
-  v.querySelectorAll('.jmeal').forEach(c=>{ const m=c.dataset.m, L=()=>{ const e=ent(D,m); return e?e.dania.slice():[]; };
+  v.querySelectorAll('.jmeal:not(.ro)').forEach(c=>{ const m=c.dataset.m, L=()=>{ const e=ent(D,m); return e?e.dania.slice():[]; };
     c.querySelector('[data-add]').onkeydown=e=>{ if(e.key!=='Enter') return; e.preventDefault(); const x=e.target.value.trim(); if(!x) return; const l=L(); l.push(x); put(D,m,l); draw(); const n=$('jadView').querySelector(`[data-add="${m}"]`); if(n) n.focus(); };
     c.querySelector('[data-add]').onchange=e=>{ const x=e.target.value.trim(); if(x&&(window.MENU?MENU.dishes():[]).some(d=>d.nazwa===x)){ const l=L(); l.push(x); put(D,m,l); draw(); const n=$('jadView').querySelector(`[data-add="${m}"]`); if(n) n.focus(); } };
     c.querySelector('[data-uw]').onchange=e=>{ put(D,m,L(),e.target.value.trim()); draw(); };
